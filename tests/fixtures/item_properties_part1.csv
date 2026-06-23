@@ -1,0 +1,5 @@
+timestamp,itemid,property,value
+1435460400000,1,categoryid,2
+1436065200000,1,available,1
+1436065200000,2,categoryid,3
+1436065200000,2,available,0

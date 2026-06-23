@@ -1,0 +1,6 @@
+timestamp,visitorid,event,itemid,transactionid
+1433221332117,100,view,1,
+1433221332118,100,addtocart,2,
+1433221332119,100,transaction,2,txn-001
+1433221332120,200,view,3,
+1433221332121,200,view,1,

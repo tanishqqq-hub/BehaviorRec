@@ -1,0 +1,20 @@
+# Production environment overrides
+# Loaded when APP_ENV=production
+
+project:
+  environment: production
+
+logging:
+  level: "INFO"
+  rotation:
+    enabled: true
+    max_bytes: 52428800  # 50 MB
+    backup_count: 10
+
+api:
+  reload: false
+  rate_limit_per_minute: 60
+
+pipeline:
+  cache_enabled: true
+  num_workers: 8

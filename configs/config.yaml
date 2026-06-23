@@ -1,0 +1,149 @@
+# =============================================================================
+# Intelligent Product Recommendation & Ranking Platform
+# Base configuration — environment-specific overrides in config.{env}.yaml
+# =============================================================================
+
+project:
+  name: "Intelligent Product Recommendation & Ranking Platform"
+  version: "0.1.0"
+  description: >
+    Production-grade recommendation system using RetailRocket behavioral data.
+    Pipeline: Retrieval → Candidate Generation → Ranking → Recommendation
+  environment: development  # development | staging | production
+
+paths:
+  root: "."
+  data:
+    raw: "data/raw"
+    processed: "data/processed"
+    interim: "data/interim"
+    features: "data/features"
+    models: "data/models"
+    artifacts: "artifacts"
+  logs: "logs"
+  notebooks: "notebooks"
+
+data:
+  dataset: "retailrocket"
+  files:
+    events: "events.csv"
+    category_tree: "category_tree.csv"
+    item_properties_part1: "item_properties_part1.csv"
+    item_properties_part2: "item_properties_part2.csv"
+  # Expected schemas (validated in Phase 2 — not loaded in Phase 1)
+  expected_columns:
+    events:
+      - timestamp
+      - visitorid
+      - event
+      - itemid
+      - transactionid
+    category_tree:
+      - categoryid
+      - parentid
+    item_properties:
+      - timestamp
+      - itemid
+      - property
+      - value
+  event_types:
+    - view
+    - addtocart
+    - transaction
+  # Dataset gate: must be explicitly confirmed before pipeline execution
+  gate:
+    require_manual_confirmation: true
+    confirmation_env_var: "DATASET_CONFIRMED"
+
+logging:
+  log_dir: "logs"
+  log_file: "app.log"
+  level: "INFO"  # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  format: "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  date_format: "%Y-%m-%d %H:%M:%S"
+  rotation:
+    enabled: true
+    max_bytes: 10485760  # 10 MB
+    backup_count: 5
+  console:
+    enabled: true
+  file:
+    enabled: true
+
+recommendation:
+  default_top_k: 20
+  candidate_pool_size: 500
+  min_interactions_per_user: 2
+  min_interactions_per_item: 2
+  retrieval:
+    content_based:
+      enabled: true
+      top_k: 200
+      similarity_metric: "cosine"
+    collaborative_filtering:
+      enabled: true
+      top_k: 200
+      min_common_items: 3
+    popularity:
+      enabled: true
+      top_k: 100
+      decay_half_life_days: 7
+  ranking:
+    hybrid_weights:
+      content: 0.25
+      collaborative: 0.30
+      popularity: 0.15
+      user_affinity: 0.20
+      behavioral: 0.10
+    learning_to_rank:
+      enabled: true
+      model_type: "xgboost"
+      objective: "rank:pairwise"
+
+evaluation:
+  metrics:
+    - precision_at_k
+    - recall_at_k
+    - map_at_k
+    - ndcg_at_k
+    - coverage
+    - diversity
+  k_values: [5, 10, 20]
+  test_split_ratio: 0.2
+  temporal_split: true
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  prefix: "/api/v1"
+  cors_origins:
+    - "http://localhost:3000"
+  rate_limit_per_minute: 120
+
+search_intent:
+  # RetailRocket has no search queries — simulated in Phase 6
+  query_generation:
+    enabled: true
+    max_query_length: 64
+  category_prediction:
+    confidence_threshold: 0.5
+
+pipeline:
+  batch_size: 10000
+  num_workers: 4
+  random_seed: 42
+  cache_enabled: true
+
+cleaning:
+  remove_duplicate_events: true
+  remove_invalid_events: true
+  min_timestamp: 0
+  filter_unavailable_items: false
+  item_properties_dedup_strategy: "latest_timestamp"  # latest_timestamp | exact
+  output_format: "parquet"
+  processed_files:
+    events: "events.parquet"
+    category_tree: "category_tree.parquet"
+    item_properties: "item_properties.parquet"
+    items: "items.parquet"

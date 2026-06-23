@@ -1,0 +1,14 @@
+# Development environment overrides
+# Loaded when APP_ENV=development
+
+project:
+  environment: development
+
+logging:
+  level: "DEBUG"
+
+api:
+  reload: true
+
+pipeline:
+  cache_enabled: true
